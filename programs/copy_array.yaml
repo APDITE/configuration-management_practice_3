@@ -1,0 +1,31 @@
+# Копирование массива из 5 элементов: адреса 200..204 -> 300..304.
+# Код программы занимает адреса с 0, поэтому данные размещены выше.
+
+# Исходный массив записывается в память командами load_const + write.
+- load_const: 11
+- write: 200
+- load_const: 22
+- write: 201
+- load_const: 33
+- write: 202
+- load_const: 44
+- write: 203
+- load_const: 55
+- write: 204
+
+# Копирование: acc = SRC; acc = memory[SRC + i]; memory[DST + i] = acc.
+- load_const: 200
+- read: 0
+- write: 300
+- load_const: 200
+- read: 1
+- write: 301
+- load_const: 200
+- read: 2
+- write: 302
+- load_const: 200
+- read: 3
+- write: 303
+- load_const: 200
+- read: 4
+- write: 304

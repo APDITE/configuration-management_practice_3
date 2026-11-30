@@ -1,0 +1,70 @@
+# Вектор: [90, 90, 90, 90, 90, 90, 90, 90, 90, 90]
+# Результат 90 == v[i] сохраняется в память с адреса 1020.
+
+# Число 90 записывается в memory[1010].
+- load_const: 90
+- write: 1010
+
+# Вектор записывается в память с адреса 1000.
+- load_const: 90
+- write: 1000
+- load_const: 90
+- write: 1001
+- load_const: 90
+- write: 1002
+- load_const: 90
+- write: 1003
+- load_const: 90
+- write: 1004
+- load_const: 90
+- write: 1005
+- load_const: 90
+- write: 1006
+- load_const: 90
+- write: 1007
+- load_const: 90
+- write: 1008
+- load_const: 90
+- write: 1009
+
+# Поэлементное сравнение: acc = v[i]; acc = (acc == 90).
+- load_const: 1000
+- read: 0
+- eq: 1010
+- write: 1020
+- load_const: 1000
+- read: 1
+- eq: 1010
+- write: 1021
+- load_const: 1000
+- read: 2
+- eq: 1010
+- write: 1022
+- load_const: 1000
+- read: 3
+- eq: 1010
+- write: 1023
+- load_const: 1000
+- read: 4
+- eq: 1010
+- write: 1024
+- load_const: 1000
+- read: 5
+- eq: 1010
+- write: 1025
+- load_const: 1000
+- read: 6
+- eq: 1010
+- write: 1026
+- load_const: 1000
+- read: 7
+- eq: 1010
+- write: 1027
+- load_const: 1000
+- read: 8
+- eq: 1010
+- write: 1028
+- load_const: 1000
+- read: 9
+- eq: 1010
+- write: 1029

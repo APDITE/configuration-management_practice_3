@@ -2,7 +2,7 @@
 
 from codec import decode
 from errors import UvmError
-from isa import LOAD_CONST, MAX_COMMAND_SIZE, READ, WRITE
+from isa import EQ, LOAD_CONST, MAX_COMMAND_SIZE, READ, WRITE
 
 
 class Cpu:
@@ -19,6 +19,7 @@ class Cpu:
             LOAD_CONST.opcode: self._load_const,
             READ.opcode: self._read,
             WRITE.opcode: self._write,
+            EQ.opcode: self._eq,
         }
 
     def run(self):
@@ -58,3 +59,7 @@ class Cpu:
     def _write(self, operand):
         """Запись в память: memory[B] = acc."""
         self.memory.write(operand, self.acc)
+
+    def _eq(self, operand):
+        """Операция ==: acc = 1, если acc равен memory[B], иначе 0."""
+        self.acc = int(self.acc == self.memory.read(operand))

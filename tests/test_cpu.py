@@ -85,5 +85,51 @@ class CpuMemoryCommandsTest(unittest.TestCase):
         self.assertEqual(cpu.pc, 8)
 
 
+class CpuEqTest(unittest.TestCase):
+    """Проверка бинарной операции == (команда eq)."""
+
+    PREFIX = "- load_const: 90\n- write: 500\n"
+
+    def run_eq(self, constant):
+        """Сравнить constant с memory[500] = 90; вернуть процессор."""
+        code = assemble_text(
+            f"{self.PREFIX}- load_const: {constant}\n- eq: 500")
+        cpu, _ = execute(code)
+        return cpu
+
+    def test_equal(self):
+        """Равные значения дают 1."""
+        self.assertEqual(self.run_eq(90).acc, 1)
+
+    def test_not_equal(self):
+        """Разные значения дают 0."""
+        for constant in (0, 89, 91, 65535):
+            with self.subTest(constant=constant):
+                self.assertEqual(self.run_eq(constant).acc, 0)
+
+    def test_compares_with_untouched_memory(self):
+        """Незаписанная ячейка содержит 0."""
+        cpu, _ = execute(assemble_text("- eq: 700"))
+        self.assertEqual(cpu.acc, 1)
+
+    def test_memory_is_not_changed(self):
+        """eq меняет только аккумулятор, но не память."""
+        code = assemble_text(f"{self.PREFIX}- eq: 500")
+        _, memory = execute(code)
+        self.assertEqual(memory.read(500), 90)
+
+    def test_result_can_be_stored(self):
+        """Результат сохраняется в память командой write."""
+        code = assemble_text(
+            f"{self.PREFIX}- load_const: 90\n- eq: 500\n- write: 600")
+        _, memory = execute(code)
+        self.assertEqual(memory.read(600), 1)
+
+    def test_eq_out_of_memory(self):
+        """Адрес второго операнда вне памяти - ошибка."""
+        with self.assertRaises(UvmError):
+            execute(assemble_text("- eq: 1073741823"))
+
+
 if __name__ == "__main__":
     unittest.main()

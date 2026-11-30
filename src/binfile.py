@@ -11,3 +11,13 @@ def write_binary(path, code):
     except OSError as error:
         reason = error.strerror or str(error)
         raise UvmError(f"{path}: cannot write output: {reason}") from error
+
+
+def read_binary(path):
+    """Прочитать двоичный файл с машинным кодом."""
+    try:
+        with open(path, "rb") as stream:
+            return stream.read()
+    except OSError as error:
+        reason = error.strerror or str(error)
+        raise UvmError(f"{path}: cannot read binary: {reason}") from error

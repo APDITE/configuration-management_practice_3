@@ -5,6 +5,12 @@ import io
 import os
 import tempfile
 import unittest
+import xml.etree.ElementTree as element_tree
+
+from codec import encode_program
+from cpu import Cpu
+from memory import Memory
+from source import parse_program
 
 
 class TempDirTestCase(unittest.TestCase):
@@ -37,3 +43,32 @@ def run_main(main, argv):
         except SystemExit as exit_error:
             code = exit_error.code
     return code, out.getvalue(), err.getvalue()
+
+
+PROGRAMS_DIR = os.path.join(os.path.dirname(__file__), "..", "programs")
+
+
+def program_path(name):
+    """Путь к программе из каталога programs."""
+    return os.path.join(PROGRAMS_DIR, name)
+
+
+def assemble_text(text):
+    """Ассемблировать YAML-текст в машинный код."""
+    return encode_program(parse_program(text, "test"))
+
+
+def execute(code):
+    """Выполнить машинный код; вернуть процессор и память."""
+    memory = Memory()
+    memory.load(code)
+    cpu = Cpu(memory, len(code))
+    cpu.run()
+    return cpu, memory
+
+
+def read_dump(path):
+    """Прочитать XML-дамп памяти в словарь адрес -> значение."""
+    root = element_tree.parse(path).getroot()
+    return {int(cell.get("address")): int(cell.text)
+            for cell in root.iter("cell")}

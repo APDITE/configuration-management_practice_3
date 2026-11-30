@@ -44,4 +44,5 @@ EQ = CommandSpec("eq", 40, 30, 5)
 SPECS = (LOAD_CONST, READ, WRITE, EQ)
 BY_MNEMONIC = {spec.mnemonic: spec for spec in SPECS}
 BY_OPCODE = {spec.opcode: spec for spec in SPECS}
+MAX_COMMAND_SIZE = max(spec.size for spec in SPECS)
 

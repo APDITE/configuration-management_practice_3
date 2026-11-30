@@ -2,7 +2,7 @@
 
 import unittest
 
-from codec import encode, encode_program, format_bytes
+from codec import decode, encode, encode_program, format_bytes
 from errors import UvmError
 from isa import Instruction
 from spec_cases import SPEC_CASES
@@ -50,6 +50,41 @@ class EncodeTest(unittest.TestCase):
         """Байты печатаются как в спецификации."""
         self.assertEqual(format_bytes(bytes([0x51, 0x19, 0x00])),
                          "0x51, 0x19, 0x00")
+
+
+class DecodeTest(unittest.TestCase):
+    """Обратное преобразование: машинный код -> команда."""
+
+    def test_spec_bytes(self):
+        """Байты из спецификации дают ожидаемые поля и размер."""
+        for mnemonic, instruction, code in SPEC_CASES:
+            with self.subTest(command=mnemonic):
+                result = decode(code, 0)
+                self.assertEqual(result, (instruction, len(code)))
+
+    def test_offset(self):
+        """Разбор с ненулевой позиции внутри программы."""
+        code = b"".join(item for _, _, item in SPEC_CASES)
+        instruction, size = decode(code, 6)
+        self.assertEqual(instruction, SPEC_CASES[2][1])
+        self.assertEqual(size, 5)
+
+    def test_roundtrip(self):
+        """decode(encode(x)) возвращает исходную команду."""
+        for operand in (0, 1, 1000, 65535):
+            item = Instruction(81, operand)
+            self.assertEqual(decode(encode(item), 0)[0], item)
+
+    def test_unknown_opcode(self):
+        """Неизвестный код операции."""
+        with self.assertRaises(UvmError):
+            decode(bytes([UNKNOWN_OPCODE, 0, 0]), 0)
+
+    def test_truncated_command(self):
+        """Команда обрезана: байтов меньше, чем требует размер."""
+        with self.assertRaises(UvmError) as context:
+            decode(bytes([0xFF, 0xAF, 0x00]), 0)
+        self.assertIn("truncated write", str(context.exception))
 
 
 if __name__ == "__main__":

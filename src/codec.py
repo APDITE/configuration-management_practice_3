@@ -1,7 +1,7 @@
-"""Преобразование команд: промежуточное представление -> машинный код."""
+"""Преобразование команд: промежуточное представление <-> машинный код."""
 
 from errors import UvmError
-from isa import BY_OPCODE, OPCODE_BITS
+from isa import BY_OPCODE, OPCODE_BITS, OPCODE_MASK, Instruction
 
 BYTE_ORDER = "little"
 OPERAND_MIN = 0
@@ -22,6 +22,21 @@ def encode(instruction):
 def encode_program(instructions):
     """Перевести список команд в машинный код программы."""
     return b"".join(encode(instruction) for instruction in instructions)
+
+
+def decode(data, offset):
+    """Разобрать команду с позиции offset: вернуть (команда, размер)."""
+    opcode = data[offset] & OPCODE_MASK
+    spec = BY_OPCODE.get(opcode)
+    if spec is None:
+        raise UvmError(f"unknown operation code A={opcode}")
+    chunk = bytes(data[offset:offset + spec.size])
+    if len(chunk) < spec.size:
+        raise UvmError(f"truncated {spec.mnemonic} command: "
+                       f"{len(chunk)} of {spec.size} bytes")
+    value = int.from_bytes(chunk, BYTE_ORDER)
+    operand = (value >> OPCODE_BITS) & spec.operand_max
+    return Instruction(opcode, operand), spec.size
 
 
 def format_bytes(code):
